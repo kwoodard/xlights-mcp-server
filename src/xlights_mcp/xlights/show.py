@@ -146,12 +146,12 @@ def load_model_groups(show_path: Path) -> list[ModelGroup]:
 
     tree = ET.parse(effects_file)
     root = tree.getroot()
-    models_elem = root.find("models")
-    if models_elem is None:
+    xlight_groups = root.find("modelGroups")
+    if xlight_groups is None:
         return []
 
     groups = []
-    for m in models_elem:
+    for m in xlight_groups:
         if m.tag == "modelGroup":
             members_str = m.get("models", "")
             members = [name.strip() for name in members_str.split(",") if name.strip()]
@@ -161,7 +161,16 @@ def load_model_groups(show_path: Path) -> list[ModelGroup]:
                 grid_size=m.get("GridSize", ""),
                 layout=m.get("layout", ""),
             )
-            groups.append(group)
+            mainGroup = True;
+            for member in members:
+                if "/" in member:
+                    mainGroup = False
+                    break
+            if not members:
+                mainGroup = False
+
+            if mainGroup:
+                groups.append(group)
 
     logger.info(f"Loaded {len(groups)} model groups from {effects_file}")
     return groups

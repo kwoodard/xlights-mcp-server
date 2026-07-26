@@ -201,6 +201,28 @@ def list_models() -> dict:
         "models": [m.model_dump() for m in models],
     }
 
+@mcp.tool()
+def list_model_groups() -> dict:
+    """List all model groups defined in the active xLights show.
+
+    Returns group names and their member models.
+    """
+    from xlights_mcp.xlights.show import load_model_groups
+
+    config = get_config()
+    show_path = config.active_show_path
+    if not show_path or not show_path.exists():
+        return {
+            "error": "No active show folder configured.",
+            "action_required": "Ask the user for the path to their xLights show directory and call add_show_folder.",
+        }
+
+    groups = load_model_groups(show_path)
+    return {
+        "show": config.active_show,
+        "group_count": len(groups),
+        "model_groups": [g.model_dump() for g in groups],
+    }
 
 @mcp.tool()
 def list_controllers() -> dict:
