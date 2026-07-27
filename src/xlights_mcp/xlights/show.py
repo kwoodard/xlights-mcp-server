@@ -6,6 +6,7 @@ import logging
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from xlights_mcp.xlights import models
 from xlights_mcp.xlights.models import (
     Controller,
     LightModel,
@@ -130,7 +131,7 @@ def load_show_models(show_path: Path) -> list[LightModel]:
                 pixel_count=pixel_count,
                 string_type=m.get("StringType", "RGB Nodes"),
                 submodels=submodels,
-                face_definitions=face_definitions,
+                face_definitions=face_definitions
             )
             models.append(model)
 
@@ -161,15 +162,9 @@ def load_model_groups(show_path: Path) -> list[ModelGroup]:
                 grid_size=m.get("GridSize", ""),
                 layout=m.get("layout", ""),
             )
-            mainGroup = True;
-            for member in members:
-                if "/" in member:
-                    mainGroup = False
-                    break
-            if not members:
-                mainGroup = False
+            print(f"Group '{group.name}' has members: {group.members}")
 
-            if mainGroup:
+            if members:
                 groups.append(group)
 
     logger.info(f"Loaded {len(groups)} model groups from {effects_file}")

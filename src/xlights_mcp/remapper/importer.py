@@ -324,7 +324,10 @@ def _parse_imported_metadata(
                 )
             )
 
-        elif elem.tag == "modelGroup":
+    groups_elem = root.find("modelGroups")
+
+    for elem in groups_elem:
+        if elem.tag == "modelGroup":
             name = elem.get("name", "")
             if not name:
                 continue
